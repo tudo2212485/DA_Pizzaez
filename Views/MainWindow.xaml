@@ -1,0 +1,199 @@
+<Window x:Class="PizzaOrderingSystem.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="Hệ thống Đặt Pizza" Height="600" Width="1000"
+        WindowStartupLocation="CenterScreen">
+    
+    <Window.Resources>
+        <Style TargetType="Button">
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Background" Value="#FF4CAF50"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#FF45A049"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        
+        <Style TargetType="TextBlock">
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="FontSize" Value="14"/>
+        </Style>
+        
+        <Style TargetType="ListBox">
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="BorderBrush" Value="#FFCCCCCC"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+        
+        <Style TargetType="ComboBox">
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="FontSize" Value="14"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        
+        <!-- Header -->
+        <TextBlock Grid.Row="0" Text="🍕 HỆ THỐNG ĐẶT PIZZA 🍕" 
+                   FontSize="24" FontWeight="Bold" 
+                   HorizontalAlignment="Center" Margin="0,0,0,20"
+                   Foreground="#FF2E7D32"/>
+
+        <!-- Main Content -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1*"/>
+                <ColumnDefinition Width="1*"/>
+                <ColumnDefinition Width="1*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Cột 1: Chọn Pizza & Topping -->
+            <StackPanel Grid.Column="0" Margin="10">
+                <TextBlock Text="🍕 CHỌN PIZZA &amp; TOPPING" 
+                           FontSize="16" FontWeight="Bold" 
+                           HorizontalAlignment="Center" Margin="0,0,0,20"
+                           Foreground="#FF2E7D32"/>
+                
+                <Button Content="➕ Thêm Pizza Cơ bản (60k)" 
+                        Command="{Binding AddBasePizzaCommand}"
+                        Background="#FF2196F3"/>
+                
+                <Button Content="🧀 Thêm Phô mai (35k)" 
+                        Command="{Binding AddCheeseCommand}"
+                        Background="#FFFF9800"/>
+                
+                <Button Content="🍖 Thêm Xúc xích (30k)" 
+                        Command="{Binding AddPepperoniCommand}"
+                        Background="#FFE91E63"/>
+                
+                <Button Content="🦐 Thêm Hải sản (40k)" 
+                        Command="{Binding AddSeafoodCommand}"
+                        Background="#FF9C27B0"/>
+                
+                <Button Content="🍄 Thêm Nấm (20k)" 
+                        Command="{Binding AddMushroomCommand}"
+                        Background="#FF8BC34A"/>
+                
+                <TextBlock Text="💡 Gợi ý: Thêm pizza cơ bản trước, sau đó thêm topping cho pizza cuối cùng trong giỏ hàng." 
+                           FontSize="12" FontStyle="Italic" 
+                           Foreground="#FF666666" Margin="0,20,0,0"
+                           TextWrapping="Wrap"/>
+            </StackPanel>
+
+            <!-- Cột 2: Giỏ hàng -->
+            <StackPanel Grid.Column="1" Margin="10">
+                <TextBlock Text="🛒 GIỎ HÀNG" 
+                           FontSize="16" FontWeight="Bold" 
+                           HorizontalAlignment="Center" Margin="0,0,0,10"
+                           Foreground="#FF2E7D32"/>
+                
+                <ListBox ItemsSource="{Binding Cart.Items}" 
+                         Height="250" 
+                         ScrollViewer.HorizontalScrollBarVisibility="Auto">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Margin="5">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="{Binding Description}" 
+                                                   FontWeight="Bold" 
+                                                   Foreground="#FF2E7D32"/>
+                                        <TextBlock Text="{Binding Price, StringFormat={}Giá: {0:N0} VNĐ}" 
+                                                   FontSize="12" 
+                                                   Foreground="#FF666666"/>
+                                    </StackPanel>
+                                    <Button Grid.Column="1" 
+                                            Content="🗑️" 
+                                            Command="{Binding DataContext.RemovePizzaCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                            CommandParameter="{Binding}"
+                                            Width="30" Height="30" 
+                                            Background="#FFF44336" 
+                                            Foreground="White" 
+                                            FontSize="12"
+                                            Margin="5,0,0,0"
+                                            ToolTip="Xóa pizza này"/>
+                                </Grid>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                
+                <Button Content="➖ Xóa Topping Cuối" 
+                        Command="{Binding RemoveLastToppingCommand}"
+                        Background="#FFFF9800"
+                        HorizontalAlignment="Stretch"
+                        Margin="0,5,0,0"/>
+                
+                <TextBlock Text="{Binding Cart.ItemsTotal, StringFormat={}Tổng tiền hàng: {0:N0} VNĐ}" 
+                           FontSize="14" FontWeight="Bold" 
+                           Foreground="#FF1976D2" 
+                           Margin="0,10,0,0"/>
+            </StackPanel>
+
+            <!-- Cột 3: Vận chuyển & Tổng -->
+            <StackPanel Grid.Column="2" Margin="10">
+                <TextBlock Text="🚚 VẬN CHUYỂN &amp; THANH TOÁN" 
+                           FontSize="16" FontWeight="Bold" 
+                           HorizontalAlignment="Center" Margin="0,0,0,10"
+                           Foreground="#FF2E7D32"/>
+                
+                <TextBlock Text="Phương thức vận chuyển:" 
+                           FontSize="12" FontWeight="Bold"/>
+                
+                <ComboBox ItemsSource="{Binding DeliveryOptions}" 
+                          SelectedItem="{Binding SelectedDeliveryOption}"
+                          DisplayMemberPath="Name"/>
+                
+                <TextBlock Text="{Binding Cart.DeliveryFee, StringFormat={}Phí vận chuyển: {0:N0} VNĐ}" 
+                           FontSize="14" FontWeight="Bold" 
+                           Foreground="#FFFF5722" 
+                           Margin="0,10,0,0"/>
+                
+                <Border Background="#FFF3E0" BorderBrush="#FFE91E63" 
+                        BorderThickness="2" CornerRadius="5" 
+                        Margin="0,20,0,20" Padding="10">
+                    <StackPanel>
+                        <TextBlock Text="TỔNG THANH TOÁN:" 
+                                   FontSize="16" FontWeight="Bold" 
+                                   HorizontalAlignment="Center"
+                                   Foreground="#FF2E7D32"/>
+                        <TextBlock Text="{Binding Cart.GrandTotal, StringFormat={}{0:N0} VNĐ}" 
+                                   FontSize="20" FontWeight="Bold" 
+                                   HorizontalAlignment="Center"
+                                   Foreground="#FFE91E63"/>
+                    </StackPanel>
+                </Border>
+                
+                <Button Content="🗑️ Xóa Giỏ hàng" 
+                        Command="{Binding ClearCartCommand}"
+                        Background="#FFF44336"
+                        HorizontalAlignment="Stretch"/>
+                
+                <Button Content="✅ ĐẶT HÀNG" 
+                        Command="{Binding PlaceOrderCommand}"
+                        Background="#FF4CAF50"
+                        HorizontalAlignment="Stretch"
+                        FontWeight="Bold"
+                        FontSize="16"
+                        Margin="0,10,0,0"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>
